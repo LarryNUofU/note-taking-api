@@ -38,6 +38,12 @@ export class AppController {
     return this.appService.createUser(body.username);
   }
 
+  @Delete('users/:username')
+  deleteUser(@Param('username') username: string): void {
+    this.validateUsernameFormat(username);
+    this.appService.deleteUser(username);
+  }
+
   @Get('users/:username/notes')
   getNotes(@Param('username') username: string) {
     this.validateUsernameFormat(username);
@@ -68,6 +74,8 @@ export class AppController {
     return this.appService.updateNote(username, id, body.title, body.content);
   }
 
+
+  
   @Delete('users/:username/notes/:id')
   deleteNote(@Param('username') username: string, @Param('id', ParseIntPipe) id: number): void {
     this.validateUsernameFormat(username);

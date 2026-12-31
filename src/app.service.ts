@@ -29,6 +29,21 @@ export class AppService implements OnModuleDestroy {
     return this.database.prepare('SELECT * FROM users WHERE username = ?').get(username);
   }
 
+  deleteUser(username: string): void {
+    this.database.exec('BEGIN');
+    try {
+      this.database.prepare('DELETE FROM notes WHERE username = ?').run(username);
+      const result = this.database.prepare('DELETE FROM users WHERE username = ?').run(username);
+      if (result.changes === 0) {
+        throw new NotFoundException(`User ${username} not found`);
+      }
+      this.database.exec('COMMIT');
+    } catch (error) {
+      this.database.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
   getNotes(username: string) {
     this.assertUserExists(username);
     return this.database

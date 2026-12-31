@@ -29,6 +29,7 @@ note operation is scoped to the username in the route.
 | Method | Route | Description |
 | --- | --- | --- |
 | `POST` | `/users` | Create a user (`username`) |
+| `DELETE` | `/users/:username` | Delete a user and their notes |
 | `GET` | `/users/:username/notes` | List a user's notes |
 | `GET` | `/users/:username/notes/:id` | Get a note |
 | `POST` | `/users/:username/notes` | Create a note (`title`, `content`) |

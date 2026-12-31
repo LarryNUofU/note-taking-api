@@ -37,6 +37,29 @@ describe('AppController (e2e)', () => {
       .expect(409);
   });
 
+  it('deletes a user and all of their notes', async () => {
+    await request(app.getHttpServer()).post('/users').send({ username: 'alice' }).expect(201);
+    await request(app.getHttpServer())
+      .post('/users/alice/notes')
+      .send({ title: 'First note', content: 'First content' })
+      .expect(201);
+    await request(app.getHttpServer())
+      .post('/users/alice/notes')
+      .send({ title: 'Second note', content: 'Second content' })
+      .expect(201);
+
+    await request(app.getHttpServer()).delete('/users/alice').expect(200);
+
+    await request(app.getHttpServer())
+      .post('/users')
+      .send({ username: 'alice' })
+      .expect(201);
+    await request(app.getHttpServer())
+      .get('/users/alice/notes')
+      .expect(200)
+      .expect([]);
+  });
+
   it('creates, reads, updates, and deletes a note', async () => {
     await request(app.getHttpServer()).post('/users').send({ username: 'alice' }).expect(201);
 
