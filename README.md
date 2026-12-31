@@ -26,6 +26,8 @@
 NestJS notes API backed by SQLite. Create a user before using their notes; each
 note operation is scoped to the username in the route.
 
+This runs the service locally at [http:localhos](http://localhost:3000/)
+
 | Method | Route | Description |
 | --- | --- | --- |
 | `POST` | `/users` | Create a user (`username`) |
