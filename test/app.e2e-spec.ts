@@ -26,7 +26,7 @@ describe('AppController (e2e)', () => {
 
   it('creates, reads, updates, and deletes a note', async () => {
     const createResponse = await request(app.getHttpServer())
-      .post('/notes')
+      .post('/users/alice/notes')
       .send({ title: 'Test note', content: 'Test content' })
       .expect(201);
 
@@ -38,12 +38,12 @@ describe('AppController (e2e)', () => {
     const id = createResponse.body.id;
 
     await request(app.getHttpServer())
-      .put(`/notes/${id}`)
+      .put(`/users/alice/notes/${id}`)
       .send({ title: 'Updated note', content: 'Updated content' })
       .expect(200);
 
     await request(app.getHttpServer())
-      .get(`/notes/${id}`)
+      .get(`/users/alice/notes/${id}`)
       .expect(200)
       .expect(({ body }) => {
         expect(body.title).toBe('Updated note');
@@ -51,12 +51,42 @@ describe('AppController (e2e)', () => {
       });
 
     await request(app.getHttpServer())
-      .delete(`/notes/${id}`)
+      .delete(`/users/alice/notes/${id}`)
       .expect(200);
 
     await request(app.getHttpServer())
-      .get(`/notes/${id}`)
+      .get(`/users/alice/notes/${id}`)
       .expect(404);
+  });
+
+  it('does not expose notes to another username', async () => {
+    const createResponse = await request(app.getHttpServer())
+      .post('/users/alice/notes')
+      .send({ title: 'Private note', content: 'Alice only' })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .get(`/users/bob/notes/${createResponse.body.id}`)
+      .expect(404);
+
+    await request(app.getHttpServer())
+      .put(`/users/bob/notes/${createResponse.body.id}`)
+      .send({ title: 'Hijacked', content: 'Not yours' })
+      .expect(404);
+
+    await request(app.getHttpServer())
+      .delete(`/users/bob/notes/${createResponse.body.id}`)
+      .expect(404);
+
+    await request(app.getHttpServer())
+      .get(`/users/alice/notes/${createResponse.body.id}`)
+      .expect(200)
+      .expect(({ body }) => expect(body.title).toBe('Private note'));
+
+    await request(app.getHttpServer())
+      .get('/users/bob/notes')
+      .expect(200)
+      .expect([]);
   });
 
   afterEach(async () => {

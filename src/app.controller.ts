@@ -25,31 +25,46 @@ export class AppController {
     return this.appService.getHello();
   }
 
-  @Get('notes')
-  getNotes() {
-    return this.appService.getNotes();
+  @Get('users/:username/notes')
+  getNotes(@Param('username') username: string) {
+    this.validateUsername(username);
+    return this.appService.getNotes(username);
   }
 
-  @Get('notes/:id')
-  getNote(@Param('id', ParseIntPipe) id: number) {
-    return this.appService.getNote(id);
+  @Get('users/:username/notes/:id')
+  getNote(@Param('username') username: string, @Param('id', ParseIntPipe) id: number) {
+    this.validateUsername(username);
+    return this.appService.getNote(username, id);
   }
 
-  @Post('notes')
-  createNote(@Body() body: NoteDto) {
+  @Post('users/:username/notes')
+  createNote(@Param('username') username: string, @Body() body: NoteDto) {
+    this.validateUsername(username);
     this.validateNote(body);
-    return this.appService.createNote(body.title, body.content);
+    return this.appService.createNote(username, body.title, body.content);
   }
 
-  @Put('notes/:id')
-  updateNote(@Param('id', ParseIntPipe) id: number, @Body() body: NoteDto) {
+  @Put('users/:username/notes/:id')
+  updateNote(
+    @Param('username') username: string,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: NoteDto,
+  ) {
+    this.validateUsername(username);
     this.validateNote(body);
-    return this.appService.updateNote(id, body.title, body.content);
+    return this.appService.updateNote(username, id, body.title, body.content);
   }
 
-  @Delete('notes/:id')
-  deleteNote(@Param('id', ParseIntPipe) id: number): void {
-    this.appService.deleteNote(id);
+  @Delete('users/:username/notes/:id')
+  deleteNote(@Param('username') username: string, @Param('id', ParseIntPipe) id: number): void {
+    this.validateUsername(username);
+    this.appService.deleteNote(username, id);
+  }
+
+  private validateUsername(username: string): void {
+    if (!username || username.trim().length === 0) {
+      throw new BadRequestException('A non-empty username is required');
+    }
   }
 
   private validateNote(body: NoteDto): void {

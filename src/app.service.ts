@@ -14,44 +14,53 @@ export class AppService implements OnModuleDestroy {
     return 'Hello World!!!!!!!';
   }
 
-  getNotes() {
+  getNotes(username: string) {
+    this.ensureUser(username);
     return this.database
-      .prepare('SELECT * FROM notes ORDER BY updatedAt DESC')
-      .all();
+      .prepare('SELECT * FROM notes WHERE username = ? ORDER BY updatedAt DESC')
+      .all(username);
   }
 
-  getNote(id: number) {
-    const note = this.database.prepare('SELECT * FROM notes WHERE id = ?').get(id);
+  getNote(username: string, id: number) {
+    this.ensureUser(username);
+    const note = this.database
+      .prepare('SELECT * FROM notes WHERE id = ? AND username = ?')
+      .get(id, username);
     if (!note) {
       throw new NotFoundException(`Note ${id} not found`);
     }
     return note;
   }
 
-  createNote(title: string, content: string) {
+  createNote(username: string, title: string, content: string) {
+    this.ensureUser(username);
     const result = this.database
-      .prepare('INSERT INTO notes (title, content) VALUES (?, ?)')
-      .run(title, content);
-    return this.getNote(Number(result.lastInsertRowid));
+      .prepare('INSERT INTO notes (username, title, content) VALUES (?, ?, ?)')
+      .run(username, title, content);
+    return this.getNote(username, Number(result.lastInsertRowid));
   }
 
-  updateNote(id: number, title: string, content: string) {
+  updateNote(username: string, id: number, title: string, content: string) {
+    this.ensureUser(username);
     const result = this.database
       .prepare(
         `UPDATE notes
          SET title = ?, content = ?, updatedAt = CURRENT_TIMESTAMP
-         WHERE id = ?`,
+         WHERE id = ? AND username = ?`,
       )
-      .run(title, content, id);
+      .run(title, content, id, username);
 
     if (result.changes === 0) {
       throw new NotFoundException(`Note ${id} not found`);
     }
-    return this.getNote(id);
+    return this.getNote(username, id);
   }
 
-  deleteNote(id: number): void {
-    const result = this.database.prepare('DELETE FROM notes WHERE id = ?').run(id);
+  deleteNote(username: string, id: number): void {
+    this.ensureUser(username);
+    const result = this.database
+      .prepare('DELETE FROM notes WHERE id = ? AND username = ?')
+      .run(id, username);
     if (result.changes === 0) {
       throw new NotFoundException(`Note ${id} not found`);
     }
@@ -63,14 +72,29 @@ export class AppService implements OnModuleDestroy {
 
   private initializeDatabase(): void {
     this.database.exec('PRAGMA journal_mode = WAL');
+    this.database.exec('PRAGMA foreign_keys = ON');
+    this.database.exec(`
+      CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY,
+        username TEXT NOT NULL UNIQUE
+      ) STRICT
+    `);
     this.database.exec(`
       CREATE TABLE IF NOT EXISTS notes (
         id INTEGER PRIMARY KEY,
+        username TEXT NOT NULL REFERENCES users(username),
         title TEXT NOT NULL,
         content TEXT NOT NULL,
         createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updatedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       ) STRICT
     `);
+
+  }
+
+  private ensureUser(username: string): void {
+    this.database
+      .prepare('INSERT INTO users (username) VALUES (?) ON CONFLICT(username) DO NOTHING')
+      .run(username);
   }
 }

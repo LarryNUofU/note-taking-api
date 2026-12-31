@@ -23,7 +23,20 @@
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+NestJS notes API backed by SQLite. User records are created automatically on first
+use, and each note is scoped to the username in the route.
+
+| Method | Route | Description |
+| --- | --- | --- |
+| `GET` | `/users/:username/notes` | List a user's notes |
+| `GET` | `/users/:username/notes/:id` | Get a note |
+| `POST` | `/users/:username/notes` | Create a note (`title`, `content`) |
+| `PUT` | `/users/:username/notes/:id` | Update a note (`title`, `content`) |
+| `DELETE` | `/users/:username/notes/:id` | Delete a note |
+
+Username-based scoping is not authentication: clients can choose another
+username. Add authentication and derive the username from a verified identity
+before using this API with private user data.
 
 ## Project setup
 
