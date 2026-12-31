@@ -21,7 +21,7 @@ describe('AppController (e2e)', () => {
     return request(app.getHttpServer())
       .get('/')
       .expect(200)
-      .expect('Hello World!');
+      .expect('Note taking API is running!');
   });
 
   it('creates a user and rejects duplicate usernames', async () => {

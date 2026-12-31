@@ -15,10 +15,13 @@ export class AppService implements OnModuleDestroy {
     this.initializeDatabase();
   }
 
+  // Returns a simple message indicating that the API is running
   getHello(): string {
-    return 'Hello World!!!!!!!';
+    return 'Note taking API is running!';
   }
 
+  // Creates a new user with the given username.
+  // Throws a ConflictException if the user already exists.
   createUser(username: string) {
     const result = this.database
       .prepare('INSERT INTO users (username) VALUES (?) ON CONFLICT(username) DO NOTHING')
@@ -29,6 +32,8 @@ export class AppService implements OnModuleDestroy {
     return this.database.prepare('SELECT * FROM users WHERE username = ?').get(username);
   }
 
+  // Deletes a user with the given username.
+  // Throws a NotFoundException if the user does not exist.
   deleteUser(username: string): void {
     this.database.exec('BEGIN');
     try {
@@ -44,6 +49,8 @@ export class AppService implements OnModuleDestroy {
     }
   }
 
+  // Retrieves all notes for a specific user.
+  // Throws a NotFoundException if the user does not exist.
   getNotes(username: string) {
     this.assertUserExists(username);
     return this.database
@@ -51,6 +58,8 @@ export class AppService implements OnModuleDestroy {
       .all(username);
   }
 
+  // Retrieves a specific note for a user by its ID.
+  // Throws a NotFoundException if the user or note does not exist.
   getNote(username: string, id: number) {
     this.assertUserExists(username);
     const note = this.database
@@ -62,6 +71,8 @@ export class AppService implements OnModuleDestroy {
     return note;
   }
 
+  // Creates a new note for a specific user.
+  // Throws a NotFoundException if the user does not exist.
   createNote(username: string, title: string, content: string) {
     this.assertUserExists(username);
     const result = this.database
@@ -70,6 +81,8 @@ export class AppService implements OnModuleDestroy {
     return this.getNote(username, Number(result.lastInsertRowid));
   }
 
+  // Updates a specific note for a user by its ID.
+  // Throws a NotFoundException if the user or note does not exist.
   updateNote(username: string, id: number, title: string, content: string) {
     this.assertUserExists(username);
     const result = this.database
@@ -86,6 +99,8 @@ export class AppService implements OnModuleDestroy {
     return this.getNote(username, id);
   }
 
+  // Deletes a specific note for a user by its ID.
+  // Throws a NotFoundException if the user or note does not exist.
   deleteNote(username: string, id: number): void {
     this.assertUserExists(username);
     const result = this.database
@@ -101,14 +116,18 @@ export class AppService implements OnModuleDestroy {
   }
 
   private initializeDatabase(): void {
+    // Initializes the SQLite database with the necessary tables and settings. WAL mode improves performance.
     this.database.exec('PRAGMA journal_mode = WAL');
     this.database.exec('PRAGMA foreign_keys = ON');
+
+    
     this.database.exec(`
       CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY,
         username TEXT NOT NULL UNIQUE
       ) STRICT
     `);
+    
     this.database.exec(`
       CREATE TABLE IF NOT EXISTS notes (
         id INTEGER PRIMARY KEY,
