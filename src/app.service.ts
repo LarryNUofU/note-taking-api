@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, OnModuleDestroy } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  OnModuleDestroy,
+} from '@nestjs/common';
 import { DatabaseSync } from 'node:sqlite';
 
 @Injectable()
@@ -12,6 +17,16 @@ export class AppService implements OnModuleDestroy {
 
   getHello(): string {
     return 'Hello World!!!!!!!';
+  }
+
+  createUser(username: string) {
+    const result = this.database
+      .prepare('INSERT INTO users (username) VALUES (?) ON CONFLICT(username) DO NOTHING')
+      .run(username);
+    if (result.changes === 0) {
+      throw new ConflictException(`User ${username} already exists`);
+    }
+    return this.database.prepare('SELECT * FROM users WHERE username = ?').get(username);
   }
 
   getNotes(username: string) {

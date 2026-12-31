@@ -28,6 +28,7 @@ use, and each note is scoped to the username in the route.
 
 | Method | Route | Description |
 | --- | --- | --- |
+| `POST` | `/users` | Create a user (`username`) |
 | `GET` | `/users/:username/notes` | List a user's notes |
 | `GET` | `/users/:username/notes/:id` | Get a note |
 | `POST` | `/users/:username/notes` | Create a note (`title`, `content`) |

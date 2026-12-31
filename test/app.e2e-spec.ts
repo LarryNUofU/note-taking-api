@@ -24,6 +24,19 @@ describe('AppController (e2e)', () => {
       .expect('Hello World!');
   });
 
+  it('creates a user and rejects duplicate usernames', async () => {
+    await request(app.getHttpServer())
+      .post('/users')
+      .send({ username: 'charlie' })
+      .expect(201)
+      .expect(({ body }) => expect(body).toMatchObject({ username: 'charlie' }));
+
+    await request(app.getHttpServer())
+      .post('/users')
+      .send({ username: 'charlie' })
+      .expect(409);
+  });
+
   it('creates, reads, updates, and deletes a note', async () => {
     const createResponse = await request(app.getHttpServer())
       .post('/users/alice/notes')

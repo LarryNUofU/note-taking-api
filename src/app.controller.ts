@@ -16,6 +16,10 @@ export interface NoteDto {
   content: string;
 }
 
+export interface CreateUserDto {
+  username: string;
+}
+
 @Controller()
 export class AppController {
   constructor(private readonly appService: AppService) {}
@@ -25,21 +29,30 @@ export class AppController {
     return this.appService.getHello();
   }
 
+  @Post('users')
+  createUser(@Body() body: CreateUserDto) {
+    if (!body || typeof body.username !== 'string') {
+      throw new BadRequestException('A non-empty username is required');
+    }
+    this.validateUsernameFormat(body.username);
+    return this.appService.createUser(body.username);
+  }
+
   @Get('users/:username/notes')
   getNotes(@Param('username') username: string) {
-    this.validateUsername(username);
+    this.validateUsernameFormat(username);
     return this.appService.getNotes(username);
   }
 
   @Get('users/:username/notes/:id')
   getNote(@Param('username') username: string, @Param('id', ParseIntPipe) id: number) {
-    this.validateUsername(username);
+    this.validateUsernameFormat(username);
     return this.appService.getNote(username, id);
   }
 
   @Post('users/:username/notes')
   createNote(@Param('username') username: string, @Body() body: NoteDto) {
-    this.validateUsername(username);
+    this.validateUsernameFormat(username);
     this.validateNote(body);
     return this.appService.createNote(username, body.title, body.content);
   }
@@ -50,18 +63,21 @@ export class AppController {
     @Param('id', ParseIntPipe) id: number,
     @Body() body: NoteDto,
   ) {
-    this.validateUsername(username);
+    this.validateUsernameFormat(username);
     this.validateNote(body);
     return this.appService.updateNote(username, id, body.title, body.content);
   }
 
   @Delete('users/:username/notes/:id')
   deleteNote(@Param('username') username: string, @Param('id', ParseIntPipe) id: number): void {
-    this.validateUsername(username);
+    this.validateUsernameFormat(username);
     this.appService.deleteNote(username, id);
   }
 
-  private validateUsername(username: string): void {
+
+
+
+  private validateUsernameFormat(username: string): void {
     if (!username || username.trim().length === 0) {
       throw new BadRequestException('A non-empty username is required');
     }
