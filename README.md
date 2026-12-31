@@ -40,7 +40,7 @@ Design choices:
 
 - User based - Made the notes relate to a user, so that it is more usable across teams and other people. Made design decision to make a seperate users table to keep track of valid users.
 
-- Checking for valid users before adding or updating notes, deleting users, etc. - Made sure to check for valid users whenever updating or adding new notes. This ensures stability in the long run, and prevents incorrect data from being added/updated/ or deleted.
+- Checking for valid users before adding or updating notes, deleting users, etc. Made sure to check for valid users whenever updating or adding new notes. This ensures stability in the long run, and prevents incorrect data from being added/updated/ or deleted.
 
 - If I had more time: I would implement pagination of the GET method for listing all of the user's notes. In a larger system, I would worry about implementing authentication.
 
