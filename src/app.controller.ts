@@ -75,8 +75,6 @@ export class AppController {
   }
 
 
-
-
   private validateUsernameFormat(username: string): void {
     if (!username || username.trim().length === 0) {
       throw new BadRequestException('A non-empty username is required');

@@ -30,14 +30,14 @@ export class AppService implements OnModuleDestroy {
   }
 
   getNotes(username: string) {
-    this.ensureUser(username);
+    this.assertUserExists(username);
     return this.database
       .prepare('SELECT * FROM notes WHERE username = ? ORDER BY updatedAt DESC')
       .all(username);
   }
 
   getNote(username: string, id: number) {
-    this.ensureUser(username);
+    this.assertUserExists(username);
     const note = this.database
       .prepare('SELECT * FROM notes WHERE id = ? AND username = ?')
       .get(id, username);
@@ -48,7 +48,7 @@ export class AppService implements OnModuleDestroy {
   }
 
   createNote(username: string, title: string, content: string) {
-    this.ensureUser(username);
+    this.assertUserExists(username);
     const result = this.database
       .prepare('INSERT INTO notes (username, title, content) VALUES (?, ?, ?)')
       .run(username, title, content);
@@ -56,7 +56,7 @@ export class AppService implements OnModuleDestroy {
   }
 
   updateNote(username: string, id: number, title: string, content: string) {
-    this.ensureUser(username);
+    this.assertUserExists(username);
     const result = this.database
       .prepare(
         `UPDATE notes
@@ -72,7 +72,7 @@ export class AppService implements OnModuleDestroy {
   }
 
   deleteNote(username: string, id: number): void {
-    this.ensureUser(username);
+    this.assertUserExists(username);
     const result = this.database
       .prepare('DELETE FROM notes WHERE id = ? AND username = ?')
       .run(id, username);
@@ -107,9 +107,12 @@ export class AppService implements OnModuleDestroy {
 
   }
 
-  private ensureUser(username: string): void {
-    this.database
-      .prepare('INSERT INTO users (username) VALUES (?) ON CONFLICT(username) DO NOTHING')
-      .run(username);
+  private assertUserExists(username: string): void {
+    const user = this.database
+      .prepare('SELECT 1 FROM users WHERE username = ?')
+      .get(username);
+    if (!user) {
+      throw new NotFoundException(`User ${username} not found`);
+    }
   }
 }

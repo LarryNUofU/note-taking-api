@@ -38,6 +38,8 @@ describe('AppController (e2e)', () => {
   });
 
   it('creates, reads, updates, and deletes a note', async () => {
+    await request(app.getHttpServer()).post('/users').send({ username: 'alice' }).expect(201);
+
     const createResponse = await request(app.getHttpServer())
       .post('/users/alice/notes')
       .send({ title: 'Test note', content: 'Test content' })
@@ -73,6 +75,9 @@ describe('AppController (e2e)', () => {
   });
 
   it('does not expose notes to another username', async () => {
+    await request(app.getHttpServer()).post('/users').send({ username: 'alice' }).expect(201);
+    await request(app.getHttpServer()).post('/users').send({ username: 'bob' }).expect(201);
+
     const createResponse = await request(app.getHttpServer())
       .post('/users/alice/notes')
       .send({ title: 'Private note', content: 'Alice only' })
@@ -100,6 +105,20 @@ describe('AppController (e2e)', () => {
       .get('/users/bob/notes')
       .expect(200)
       .expect([]);
+  });
+
+  it('rejects unknown users without creating them', async () => {
+    await request(app.getHttpServer()).get('/users/unknown/notes').expect(404);
+
+    await request(app.getHttpServer())
+      .post('/users/unknown/notes')
+      .send({ title: 'Test note', content: 'Test content' })
+      .expect(404);
+
+    await request(app.getHttpServer())
+      .post('/users')
+      .send({ username: 'unknown' })
+      .expect(201);
   });
 
   afterEach(async () => {

@@ -23,8 +23,8 @@
 
 ## Description
 
-NestJS notes API backed by SQLite. User records are created automatically on first
-use, and each note is scoped to the username in the route.
+NestJS notes API backed by SQLite. Create a user before using their notes; each
+note operation is scoped to the username in the route.
 
 | Method | Route | Description |
 | --- | --- | --- |
